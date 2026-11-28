@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cestas do Vale - Vinhos & Sabores do São Francisco</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background-color: #faf6f2; color: #333; }
+        header { background: linear-gradient(135deg, #581845 0%, #900C3F 100%); color: white; text-align: center; padding: 30px 15px; }
+        header h1 { margin: 0 0 8px 0; font-size: 1.8em; }
+        header p { margin: 0; font-size: 1em; opacity: 0.9; }
+
+        /* Modal +18 */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-box { background: white; padding: 30px; border-radius: 10px; text-align: center; max-width: 400px; width: 90%; }
+        .modal-box h2 { color: #581845; margin-top: 0; }
+        .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        .btn-sim { background: #581845; color: white; padding: 12px 25px; }
+        .btn-nao { background: #ccc; color: #333; padding: 12px 25px; }
+
+        /* Layout */
+        .layout { display: flex; flex-wrap: wrap; max-width: 1150px; margin: 20px auto; gap: 25px; padding: 0 15px; }
+        .catalogo { flex: 2; min-width: 310px; }
+        .carrinho-box { flex: 1; min-width: 310px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); height: fit-content; position: sticky; top: 20px; }
+        
+        .secao-titulo { color: #581845; border-bottom: 2px solid #e0d4dc; padding-bottom: 8px; margin-top: 0; }
+
+        /* Cards de Cestas */
+        .grid-cestas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 30px; }
+        .card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #f0e6ec; }
+        .card img { width: 100%; height: 190px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+        .tag-origem { background: #f3e5f5; color: #581845; font-size: 0.75em; font-weight: bold; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px; }
+        .card h3 { margin: 4px 0 8px 0; font-size: 1.15em; color: #581845; }
+        .itens-inclusos { font-size: 0.88em; color: #555; padding-left: 18px; margin: 8px 0; line-height: 1.4; }
+        .preco { font-size: 1.3em; font-weight: bold; color: #900C3F; margin: 12px 0; }
+
+        /* Grid de Adicionais */
+        .grid-adicionais { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .card-extra { background: white; border-radius: 8px; padding: 12px; border: 1px solid #e6dce2; display: flex; justify-content: space-between; align-items: center; }
+        .extra-info h4 { margin: 0 0 4px 0; font-size: 0.95em; color: #333; }
+        .extra-info span { font-size: 0.9em; font-weight: bold; color: #900C3F; }
+        
+        button { cursor: pointer; border: none; border-radius: 6px; font-weight: bold; transition: 0.2s; }
+        .btn-add { background-color: #581845; color: white; padding: 10px; width: 100%; font-size: 0.95em; }
+        .btn-add:hover { background-color: #900C3F; }
+        .btn-extra { background-color: #f3e5f5; color: #581845; padding: 8px 12px; font-size: 0.85em; }
+        .btn-extra:hover { background-color: #581845; color: white; }
+        
+        /* Carrinho */
+        .item-carrinho { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 0.9em; }
+        .btn-remover { background: #ff4d4d; color: white; padding: 2px 7px; font-size: 0.8em; margin-left: 8px; }
+        .resumo-valores { margin-top: 15px; text-align: right; font-size: 0.95em; color: #555; }
+        .total { font-size: 1.35em; font-weight: bold; color: #581845; margin-top: 5px; }
+        
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.85em; font-weight: bold; margin-bottom: 4px; color: #444; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.95em; }
+        
+        .btn-finalizar { background-color: #25D366; color: white; padding: 13px; width: 100%; font-size: 1.05em; margin-top: 10px; }
+        .btn-finalizar:hover { background-color: #1ebe5d; }
+    </style>
+</head>
+<body>
+
+<!-- Aviso +18 -->
+<div id="modal-idade" class="modal-overlay">
+    <div class="modal-box">
+        <h2>🍇 Cestas do Vale</h2>
+        <p>Nossas cestas contêm vinhos, espumantes e frisantes do Vale do São Francisco. Venda proibida para menores de 18 anos.</p>
+        <p><strong>Você tem 18 anos ou mais?</strong></p>
+        <div class="modal-btns">
+            <button class="btn-sim" onclick="verificarIdade(true)">Sim, tenho +18</button>
+            <button class="btn-nao" onclick="verificarIdade(false)">Não</button>
+        </div>
+    </div>
+</div>
+
+<header>
+    <h1>🍇 Cestas do Vale • Petrolina-PE</h1>
+    <p>Vinhos, Espumantes e Frisantes do São Francisco acompanhados das melhores iguarias</p>
+</header>
+
+<div class="layout">
+    <!-- Catálogo de Cestas e Adicionais -->
+    <div class="catalogo">
+        <h2 class="secao-titulo">1. Escolha sua Cesta Regional</h2>
+        <div class="grid-cestas">
+            <!-- Cesta 1 -->
+            <div class="card">
+                <div>
+                    <img src="https://unsplash.com" alt="Cesta Tinto do Vale">
+                    <span class="tag-origem">Vale do São Francisco</span>
+                    <h3>Cesta Encantos do Velho Chico</h3>
+                    <ul class="itens-inclusos">
+                        <li>1 Vinho Tinto Fino Seco do Vale (750ml)</li>
+                        <li>Cacho de Uvas Vitória selecionadas</li>
+                        <li>Queijo Coalho maturado em cubos</li>
+                        <li>Geleia artesanal de uva ou umbu</li>
+                        <li>Salame italiano fatiado</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="preco">R$ 149,90</div>
+                    <button class="btn-add" onclick="adicionarItem('Cesta Encantos do Velho Chico', 149.90)">+ Adicionar Cesta</button>
+                </div>
+            </div>
+
+            <!-- Cesta 2 -->
+            <div class="card">
+                <div>
+                    <img src="https://unsplash.com" alt="Cesta Espumante Brut">
+                    <span class="tag-origem">Vale do São Francisco</span>
+                    <h3>Cesta Celebração Brut & Doces</h3>
+                    <ul class="itens-inclusos">
+                        <li>1 Espumante Brut Regional (750ml)</li>
+                        <li>Uvas verdes sem semente do Vale</li>
+                        <li>Queijo Brie ou Gouda (150g)</li>
+                        <li>Chocolates finos artesanais</li>
+                        <li>Doce de leite cremoso regional</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="preco">R$ 169,90</div>
+                    <button class="btn-add" onclick="adicionarItem('Cesta Celebração Brut & Doces', 169.90)">+ Adicionar Cesta</button>
+                </div>
+            </div>
+
+            <!-- Cesta 3 -->
+            <div class="card">
+                <div>
+                    <img src="https://unsplash.com" alt="Cesta Frisante Suave">
+                    <span class="tag-origem">Vale do São Francisco</span>
+                    <h3>Cesta Tarde no Rio (Frisante)</h3>
+                    <ul class="itens-inclusos">
+                        <li>1 Frisante Rosé ou Branco Suave (750ml)</li>
+                        <li>Mix de uvas frescas do Vale</li>
+                        <li>Geleia de pimenta ou frutas vermelhas</li>
+                        <li>Bombons e trufas de chocolate</li>
+                        <li>Torradas finas e queijo temperado</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="preco">R$ 135,00</div>
+                    <button class="btn-add" onclick="adicionarItem('Cesta Tarde no Rio (Frisante)', 135.00)">+ Adicionar Cesta</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Adicionais -->
+        <h2 class="secao-titulo">2. Adicione Extras na sua Cesta (Opcional)</h2>
+        <div class="grid-adicionais">
+            <div class="card-extra">
+                <div class="extra-info">
+                    <h4>🍇 Porção Extra de Uvas</h4>
+                    <span>+ R$ 12,00</span>
+                </div>
+                <button class="btn-extra" onclick="adicionarItem('Extra: Porção de Uvas do Vale', 12.00)">+ Add</button>
+            </div>
+
+            <div class="card-extra">
+                <div class="extra-info">
+                    <h4>🧀 Queijo Extra (150g)</h4>
+                    <span>+ R$ 18,00</span>
+                </div>
+                <button class="btn-extra" onclick="adicionarItem('Extra: Queijo (150g)', 18.00)">+ Add</button>
+            </div>
+
+            <div class="card-extra">
+                <div class="extra-info">
+                    <h4>🥩 Salame Fatiado (100g)</h4>
+                    <span>+ R$ 16,00</span>
+                </div>
+Use o código com cuidado.
++ Add
+🍯 Geleia Artesanal
++ R$ 15,00
+
++ Add
+🍫 Caixa de Chocolates
++ R$ 22,00
+
++ Add
+🍬 Doces Regionais
++ R$ 14,00
+
++ Add
+
+
+🧺 Sua Cesta / Pedido
+Escolha uma cesta ao lado para começar.
+Subtotal: R$ 0,00
+Taxa de Entrega: R$ 0,00
+Total: R$ 0,00
+📍 Entrega em Petrolina
+Seu Nome *
+Bairro *
+Retirada no Local (Grátis)
+Centro / Orla - R$ 8,00
+Areia Branca / Vila Mocó - R$ 10,00
+Cohab Massangano / Jardim Amazonas - R$ 12,00
+Outros Bairros - R$ 15,00
+
+Endereço Completo (Rua, Número, Condomínio) *
+Cartão de Mensagem (Opcional - se for presente)
+Forma de Pagamento
+PIX
+Cartão de Crédito (na entrega)
+Cartão de Débito (na entrega)
+
+Encomendar pelo WhatsApp
+
+const TELEFONE_LOJA = "5587999999999"; // Coloque o WhatsApp da sua loja aqui
+let carrinho = [];
+function verificarIdade(maiorDeIdade) {
+if (maiorDeIdade) {
+document.getElementById('modal-idade').style.display = 'none';
+} else {
+alert("Desculpe, a venda de cestas com bebidas alcoólicas é proibida para menores de 18 anos.");
+window.location.href = "";
+}
+}
+function adicionarItem(nome, preco) {
+const itemExistente = carrinho.find(item => item.nome === nome);
+if (itemExistente) {
+itemExistente.qtd += 1;
+} else {
+carrinho.push({ nome, preco, qtd: 1 });
+}
+atualizarCarrinho();
+}
+function removerItem(index) {
+carrinho.splice(index, 1);
+atualizarCarrinho();
+}
+function atualizarCarrinho() {
+const lista = document.getElementById('lista-carrinho');
+const subtotalEl = document.getElementById('valor-subtotal');
+const freteEl = document.getElementById('valor-frete');
+const totalEl = document.getElementById('valor-total');
+const selectBairro = document.getElementById('bairro');
+const valorFrete = parseFloat(selectBairro.value);
+lista.innerHTML = '';
+let subtotal = 0;
+if (carrinho.length === 0) {
+lista.innerHTML = 'Escolha uma cesta ao lado para começar.';
+subtotalEl.innerText = 'Subtotal: R$ 0,00';
+freteEl.innerText = Taxa de Entrega: R$ ${valorFrete.toFixed(2).replace('.', ',')};
+totalEl.innerText = 'Total: R$ 0,00';
+return;
+}
+carrinho.forEach((item, index) => {
+const totalItem = item.preco * item.qtd;
+subtotal += totalItem;
+lista.innerHTML += <div class="item-carrinho"> <span><strong>${item.qtd}x</strong> ${item.nome}</span> <span> R$ ${totalItem.toFixed(2).replace('.', ',')} <button class="btn-remover" onclick="removerItem(${index})">X</button> </span> </div>;
+});
+const totalGeral = subtotal + valorFrete;
+subtotalEl.innerText = Subtotal: R$ ${subtotal.toFixed(2).replace('.', ',')};
+freteEl.innerText = Taxa de Entrega: R$ ${valorFrete.toFixed(2).replace('.', ',')};
+totalEl.innerText = Total: R$ ${totalGeral.toFixed(2).replace('.', ',')};
+}
+function enviarWhatsApp() {
+if (carrinho.length === 0) {
+alert("Por favor, selecione pelo menos uma cesta!");
+return;
+}
+const nome = document.getElementById('nome').value.trim();
+const endereco = document.getElementById('endereco').value.trim();
+const cartao = document.getElementById('cartao').value.trim();
+const selectBairro = document.getElementById('bairro');
+const nomeBairro = selectBairro.options[selectBairro.selectedIndex].getAttribute('data-nome');
+const valorFrete = parseFloat(selectBairro.value);
+const pagamento = document.getElementById('pagamento').value;
+if (!nome || !endereco) {
+alert("Por favor, preencha seu nome e o endereço de entrega.");
+return;
+}
+let mensagem = 🍇 NOVO PEDIDO - CESTAS DO VALE\n\n;
+mensagem += Composição do Pedido:\n;
+let subtotal = 0;
+carrinho.forEach(item => {
+const totalItem = item.preco * item.qtd;
+subtotal += totalItem;
+mensagem += • ${item.qtd}x ${item.nome} - R$ ${totalItem.toFixed(2).replace('.', ',')}\n;
+});
+const totalGeral = subtotal + valorFrete;
+mensagem += \n*Subtotal:* R$ ${subtotal.toFixed(2).replace('.', ',')}\n;
+mensagem += Entrega (${nomeBairro}): R$ ${valorFrete.toFixed(2).replace('.', ',')}\n;
+mensagem += TOTAL: R$ ${totalGeral.toFixed(2).replace('.', ',')}\n;
+mensagem += ------------------------------\n;
+mensagem += Cliente: ${nome}\n;
+mensagem += Bairro: ${nomeBairro}\n;
+mensagem += Endereço: ${endereco}\n;
+if (cartao) mensagem += Mensagem do Cartão: "${cartao}"\n;
+mensagem += Pagamento: ${pagamento};
+const url = https://wa.me{TELEFONE_LOJA}?text=${encodeURIComponent(mensagem)};
+(url, '_blank');
+}
+
+### O que foi adaptado para o seu negócio:
+*   *Kits Completos:* Os cards agora exibem a lista detalhada do que vem dentro de cada cesta (Vinho/Espumante/Frisante do Vale do São Francisco + uvas, queijos, geleias, doces e salames).
+*   *Seção "Adicione Extras":* Logo abaixo das cestas, o cliente pode clicar para adicionar porções extras de uvas do Vale, queijo, salame, geleia artesanal, chocolates ou doces regionais direto no carrinho.
+*   *Campo para Presente:* Como cestas são muito compradas para presentear, incluí um campo opcional para o cliente escrever a *mensagem do cartão* que vai junto com a entrega.
+
+<FollowUp>
+Gostaria de personalizar mais algum detalhe? Posso ajustar:
+* *Os nomes e preços exatos* das suas cestas e adicionais (basta me mandar a lista)
+* *Um passo a passo* para você publicar esse site gratuitamente e gerar o link para colocar no Instagram da loja
+</FollowUp>
